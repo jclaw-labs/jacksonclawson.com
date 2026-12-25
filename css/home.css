@@ -2,6 +2,10 @@
     padding: var(--page-margin);
 }
 
+.games {
+    margin-top: 1em;
+}
+
 .frame {
     display: inline-block;
     width: 1em;
