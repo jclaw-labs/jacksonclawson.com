@@ -6,9 +6,14 @@
   "assets": {
     "directory": "./_site",
     "binding": "ASSETS",
-    // The Worker sees every request so it can redirect the old domains.
+    // The Worker sees every request so it can redirect the old domains and
+    // hand /trees to the tree map's Worker.
     "run_worker_first": true
   },
+  // Deploy sf-tree-map first: a binding to a missing Worker fails the deploy.
+  "services": [
+    { "binding": "TREES", "service": "sf-tree-map" }
+  ],
   "workers_dev": false,
   "preview_urls": true,
   // Needed by `wrangler preview`, which Workers Builds runs for PR branches.
