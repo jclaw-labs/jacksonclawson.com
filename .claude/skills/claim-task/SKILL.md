@@ -158,7 +158,7 @@ failure as its `normalization_error`. It does not build review selection's `stac
 
 `task-queue` sits beside this file. Run it rather than reasoning it out yourself — two agents waking seconds apart have to reach the same answer, and the only way that holds is one implementation. `task-queue why <issue>` explains a single one.
 
-An issue is pickable when its `Queue` is `Ready`, every `Blocked by issue` is closed, and its `Touches` don't overlap anything in flight. Highest `Priority` wins, then lowest issue number — an unset or unrecognised priority sorts last, and an unrecognised one is reported, because a scale nobody declared is not a scale.
+An issue is pickable when its `Queue` is `Ready`, every `Blocked by issue` is closed, and its `Touches` don't overlap anything in flight. An issue with two `capped_closes` is refused too: two reviews closed its PRs at the round cap and nobody has recorded an answer since, so it needs a decision rather than a worker. Highest `Priority` wins, then lowest issue number — an unset or unrecognised priority sorts last, and an unrecognised one is reported, because a scale nobody declared is not a scale.
 
 `Queue` is read case-insensitively too, so `In Progress` is that state rather than a typo for it. A value outside the seven holds its files anyway and is reported: a typo that serialises work costs throughput, while one that frees a lock puts two agents in the same file. `Blocked by issue` is a text field, so `task-queue` takes its numbers written either way; anything it genuinely can't read it refuses by name rather than reading past.
 
@@ -276,7 +276,7 @@ authoritative.
 
 **Don't list docs.** Every PR in a busy repo touches the same changelog or notes section. Put it in `Touches` and nothing ever runs in parallel. Append-only prose conflicts textually and resolves by keeping both paragraphs; source conflicts semantically. Only the second is worth a lock.
 
-**No brace expansion.** `rules/{a,b}.mjs` is read as one literal path and matches nothing. List the two files.
+**No brace expansion.** `rules/{a,b}.mjs` splits at the comma into fragments that match neither file. List the two files.
 
 A trailing `/**` or `/*` is stripped, and the rest is matched as a path prefix on segment boundaries — so `packages/core` reaches `packages/core/x.ts` and not `packages/core-web/x.ts`.
 
